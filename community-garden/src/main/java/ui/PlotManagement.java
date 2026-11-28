@@ -23,7 +23,9 @@ public class PlotManagement {
             System.out.println("[0] Exit");
             int choice = getInt("Choose an option: ", keyboard, 0, 3);
             if (choice == 0) {
-                System.out.println("Back to the main menu!");
+                System.out.println("\n=======================================================");
+                System.out.println("    Back to the main menu!");
+                System.out.println("=======================================================");
                 break;
             }
             switch (choice) {
