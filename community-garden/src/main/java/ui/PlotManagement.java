@@ -12,12 +12,6 @@ public class PlotManagement {
     private static final BedRepairCRUD repairCRUD = new BedRepairCRUD();
     private static final Report2Generation report2 = new Report2Generation();
 
-    public static void main(String[] args) {
-        Scanner keyboard = new Scanner(System.in);
-        plotManagementMenu(keyboard);
-        keyboard.close();
-    }
-
     public static void plotManagementMenu(Scanner keyboard) {
         while (true) {
             System.out.println("\n=======================================================");
