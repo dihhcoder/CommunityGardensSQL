@@ -159,4 +159,13 @@ class PlantingCreateTest {
                 .isInstanceOf(ValidationException.class);
         service.create(req("PL10", "A001", d(2025, 4, 11), "9.25"));
     }
+
+    @Test
+    void unclosedBatchUnderEndedAssignmentDoesNotBlockNextOccupant() {
+        // Late entry under A002 (ended 2025-06-30) with no closure yet. It occupies P003
+        // only up to the assignment end, so A003 can still use the space from 07-01.
+        service.create(req("PL10", "A002", d(2025, 6, 10), "1"));
+        service.create(req("PL11", "A003", d(2025, 8, 1), "2"));
+        assertThat(service.detail("PL11").planting().plotCode()).isEqualTo("P003");
+    }
 }

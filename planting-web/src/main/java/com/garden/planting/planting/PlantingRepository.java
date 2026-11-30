@@ -143,10 +143,14 @@ public class PlantingRepository {
         return n != null && n > 0;
     }
 
-    /** Every batch on the plot (under any assignment), optionally leaving one batch out. */
+    /**
+     * Every batch on the plot (under any assignment), optionally leaving one batch out.
+     * A batch never occupies the plot past its assignment's last authorized day, so an
+     * unclosed batch under an ended assignment does not block the next occupant.
+     */
     public List<Occupancy.Span> spansOnPlot(String plotCode, String excludePlantCode) {
         return jdbc.query("""
-                SELECT pl.plant_date, pl.close_date, pl.plant_area
+                SELECT pl.plant_date, COALESCE(pl.close_date, a.end_date) AS occupied_to, pl.plant_area
                 FROM PLANTS pl
                     JOIN ASSIGNMENTS a ON a.assign_code = pl.assign_code
                 WHERE a.plot_code = ?
@@ -154,7 +158,7 @@ public class PlantingRepository {
                 """,
                 (rs, i) -> new Occupancy.Span(
                         toLocal(rs.getDate("plant_date")),
-                        toLocal(rs.getDate("close_date")),
+                        toLocal(rs.getDate("occupied_to")),
                         rs.getBigDecimal("plant_area")),
                 plotCode, excludePlantCode, excludePlantCode);
     }

@@ -97,7 +97,7 @@ public class PlantingService {
         AssignmentOption assignment = assignments.lockForPlanting(assignCode)
                 .orElseThrow(() -> new ValidationException("Assignment " + assignCode + " does not exist."));
         checkWithinAssignment(req.plantDate(), assignment);
-        checkFitsPlot(req.plantArea(), req.plantDate(), null, assignment, null);
+        checkFitsPlot(req.plantArea(), req.plantDate(), assignment.endDate(), assignment, null);
 
         plantings.insert(plantCode, assignCode, cropCode, req.plantDate(), methodCode, req.plantArea());
         return detail(plantCode);
