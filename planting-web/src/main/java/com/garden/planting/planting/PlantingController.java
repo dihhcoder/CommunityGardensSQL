@@ -1,0 +1,43 @@
+package com.garden.planting.planting;
+
+import com.garden.planting.planting.PlantingViews.PlantingDetail;
+import com.garden.planting.planting.PlantingViews.PlantingRow;
+import com.garden.planting.planting.PlantingViews.SearchCriteria;
+import com.garden.planting.planting.PlantingViews.Status;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/plantings")
+public class PlantingController {
+
+    private final PlantingService service;
+
+    public PlantingController(PlantingService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List<PlantingRow> search(
+            @RequestParam(required = false) String plantCode,
+            @RequestParam(required = false) String crop,
+            @RequestParam(required = false) String household,
+            @RequestParam(required = false) String plot,
+            @RequestParam(required = false) String method,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false, defaultValue = "ALL") Status status) {
+        return service.search(new SearchCriteria(plantCode, crop, household, plot, method, from, to, status));
+    }
+
+    @GetMapping("/{plantCode}")
+    public PlantingDetail detail(@PathVariable String plantCode) {
+        return service.detail(plantCode);
+    }
+}
