@@ -5,6 +5,7 @@ import com.garden.planting.planting.PlantingViews.HarvestEntry;
 import com.garden.planting.planting.PlantingViews.PlantingRow;
 import com.garden.planting.planting.PlantingViews.SearchCriteria;
 import com.garden.planting.planting.PlantingViews.Status;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -134,6 +135,37 @@ public class PlantingRepository {
                 WHERE plant_code = ?
                 ORDER BY harvest_date, harvest_seq
                 """, HARVEST, plantCode);
+    }
+
+    public boolean exists(String plantCode) {
+        Integer n = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM PLANTS WHERE plant_code = ?", Integer.class, plantCode);
+        return n != null && n > 0;
+    }
+
+    /** Every batch on the plot (under any assignment), optionally leaving one batch out. */
+    public List<Occupancy.Span> spansOnPlot(String plotCode, String excludePlantCode) {
+        return jdbc.query("""
+                SELECT pl.plant_date, pl.close_date, pl.plant_area
+                FROM PLANTS pl
+                    JOIN ASSIGNMENTS a ON a.assign_code = pl.assign_code
+                WHERE a.plot_code = ?
+                  AND (? IS NULL OR pl.plant_code <> ?)
+                """,
+                (rs, i) -> new Occupancy.Span(
+                        toLocal(rs.getDate("plant_date")),
+                        toLocal(rs.getDate("close_date")),
+                        rs.getBigDecimal("plant_area")),
+                plotCode, excludePlantCode, excludePlantCode);
+    }
+
+    public void insert(String plantCode, String assignCode, String cropCode, LocalDate plantDate,
+                       String methodCode, BigDecimal plantArea) {
+        jdbc.update("""
+                INSERT INTO PLANTS (plant_code, assign_code, crop_code, plant_date, met_code,
+                                    plant_area, close_date, rev_no)
+                VALUES (?, ?, ?, ?, ?, ?, NULL, 1)
+                """, plantCode, assignCode, cropCode, Date.valueOf(plantDate), methodCode, plantArea);
     }
 
     /** Lowercased LIKE pattern with the user's own wildcards escaped. */

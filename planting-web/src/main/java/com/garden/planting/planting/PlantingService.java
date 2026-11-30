@@ -1,23 +1,43 @@
 package com.garden.planting.planting;
 
+import com.garden.planting.assignment.AssignmentRepository;
+import com.garden.planting.assignment.AssignmentRepository.AssignmentOption;
 import com.garden.planting.common.NotFoundException;
 import com.garden.planting.common.ValidationException;
+import com.garden.planting.lookup.LookupRepository;
+import com.garden.planting.planting.PlantingRequests.CreatePlanting;
 import com.garden.planting.planting.PlantingViews.AssignmentContext;
 import com.garden.planting.planting.PlantingViews.PlantingDetail;
 import com.garden.planting.planting.PlantingViews.PlantingRow;
 import com.garden.planting.planting.PlantingViews.SearchCriteria;
 import com.garden.planting.planting.PlantingViews.Status;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PlantingService {
 
-    private final PlantingRepository plantings;
+    private static final Pattern CODE = Pattern.compile("^[A-Z0-9]{1,5}$");
+    /** PLANTS.plant_area is DECIMAL(5,2). */
+    private static final BigDecimal MAX_AREA = new BigDecimal("999.99");
 
-    public PlantingService(PlantingRepository plantings) {
+    private final PlantingRepository plantings;
+    private final AssignmentRepository assignments;
+    private final LookupRepository lookups;
+    private final Clock clock;
+
+    public PlantingService(PlantingRepository plantings, AssignmentRepository assignments,
+                           LookupRepository lookups, Clock clock) {
         this.plantings = plantings;
+        this.assignments = assignments;
+        this.lookups = lookups;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -37,6 +57,97 @@ public class PlantingService {
         AssignmentContext ctx = plantings.assignmentContext(row.assignCode())
                 .orElseThrow(() -> new NotFoundException("Assignment " + row.assignCode() + " does not exist."));
         return new PlantingDetail(row, ctx, plantings.harvests(code));
+    }
+
+    @Transactional
+    public PlantingDetail create(CreatePlanting req) {
+        String plantCode = Codes.normalize(req.plantCode());
+        String assignCode = Codes.normalize(req.assignCode());
+        String cropCode = Codes.normalize(req.cropCode());
+        String methodCode = Codes.normalize(req.methodCode());
+
+        List<String> problems = new ArrayList<>();
+        if (plantCode.isEmpty()) {
+            problems.add("Planting reference is required.");
+        } else if (!CODE.matcher(plantCode).matches()) {
+            problems.add("Planting reference must be 1 to 5 letters or digits.");
+        }
+        if (assignCode.isEmpty()) {
+            problems.add("Choose the assignment the batch is planted under.");
+        }
+        if (cropCode.isEmpty()) {
+            problems.add("Crop code is required.");
+        } else if (lookups.crop(cropCode).isEmpty()) {
+            problems.add("Crop code " + cropCode + " is not in the crop register.");
+        }
+        if (methodCode.isEmpty()) {
+            problems.add("Establishment method is required.");
+        } else if (lookups.method(methodCode).isEmpty()) {
+            problems.add("Method " + methodCode + " is not a permitted establishment method.");
+        }
+        checkPlantDate(req.plantDate(), problems);
+        checkArea(req.plantArea(), problems);
+        if (!problems.isEmpty()) {
+            throw new ValidationException("The batch was not saved.", problems);
+        }
+
+        if (plantings.exists(plantCode)) {
+            throw new ValidationException("Planting reference " + plantCode + " is already used.");
+        }
+        AssignmentOption assignment = assignments.lockForPlanting(assignCode)
+                .orElseThrow(() -> new ValidationException("Assignment " + assignCode + " does not exist."));
+        checkWithinAssignment(req.plantDate(), assignment);
+        checkFitsPlot(req.plantArea(), req.plantDate(), null, assignment, null);
+
+        plantings.insert(plantCode, assignCode, cropCode, req.plantDate(), methodCode, req.plantArea());
+        return detail(plantCode);
+    }
+
+    private void checkPlantDate(LocalDate plantDate, List<String> problems) {
+        if (plantDate == null) {
+            problems.add("Planting date is required.");
+        } else if (plantDate.isAfter(LocalDate.now(clock))) {
+            problems.add("Planting date cannot be in the future.");
+        }
+    }
+
+    private static void checkArea(BigDecimal area, List<String> problems) {
+        if (area == null) {
+            problems.add("Batch area is required.");
+        } else if (area.signum() <= 0) {
+            problems.add("Batch area must be greater than zero.");
+        } else if (area.stripTrailingZeros().scale() > 2) {
+            problems.add("Batch area can have at most two decimal places.");
+        } else if (area.compareTo(MAX_AREA) > 0) {
+            problems.add("Batch area cannot exceed " + MAX_AREA + " sq. m.");
+        }
+    }
+
+    private static void checkWithinAssignment(LocalDate plantDate, AssignmentOption a) {
+        if (!a.covers(plantDate)) {
+            String period = a.startDate() + (a.endDate() == null ? " onward" : " to " + a.endDate());
+            throw new ValidationException("Planting date " + plantDate + " is outside assignment "
+                    + a.assignCode() + " (" + period + ").");
+        }
+    }
+
+    /**
+     * The batch alone must fit the plot, and together with every other batch
+     * occupying the plot at the same time it must not exceed the usable area.
+     */
+    private void checkFitsPlot(BigDecimal area, LocalDate from, LocalDate to,
+                               AssignmentOption a, String excludePlantCode) {
+        if (area.compareTo(a.plotArea()) > 0) {
+            throw new ValidationException("Batch area " + area.toPlainString() + " sq. m exceeds plot "
+                    + a.plotCode() + "'s usable area of " + a.plotArea().toPlainString() + " sq. m.");
+        }
+        BigDecimal occupied = Occupancy.peakWithin(plantings.spansOnPlot(a.plotCode(), excludePlantCode), from, to);
+        BigDecimal free = a.plotArea().subtract(occupied);
+        if (area.compareTo(free) > 0) {
+            throw new ValidationException("Plot " + a.plotCode() + " has only " + free.toPlainString()
+                    + " sq. m free during this batch's period: other batches occupy up to "
+                    + occupied.toPlainString() + " of " + a.plotArea().toPlainString() + " sq. m.");
+        }
     }
 
     private static SearchCriteria normalize(SearchCriteria c) {
