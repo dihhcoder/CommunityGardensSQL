@@ -1,12 +1,12 @@
-// =====================================================================
 // GRP04 - Member 1: Lorenzo Mari: L. Maniego Household Registration, Report 1 (Household Planting
 // Participation) and Report 1 (Household Planting Activity by Period).
 //
-// Config via environment variables: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
+// Connection: uses util.DatabaseFuncs.getConnection() (same settings as the other modules).
 //
 // "Neighborhood" = ZONES table. Every UPDATE/DELETE carries the loaded rev_no
 // (optimistic locking). Writes run in one transaction, validated at save time.
-// =====================================================================
+package crud;
+import util.DatabaseFuncs;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -15,9 +15,7 @@ import java.util.regex.Pattern;
 
 public class Member1HouseholdsCRUD {
 
-    // ------------------------------------------------------------
     // SECTION: Types and constants
-    // ------------------------------------------------------------
 
     // Custom exception for validation / business-rule failures (shown to the user, then rollback)
     static class Invalid extends Exception {
@@ -28,7 +26,7 @@ public class Member1HouseholdsCRUD {
     record Hh(String code, LocalDate reg, String label, String contact, String mobile,
               String address, String zone, String zoneName, int rev) {}
 
-    static final Scanner IN = new Scanner(System.in);                                   // console input
+    static Scanner IN = new Scanner(System.in);                                         // console input
     static final Pattern CODE_RE = Pattern.compile("^[A-Za-z0-9]{1,5}$");               // household / zone code format
     static final Pattern MOBILE_RE = Pattern.compile("^\\+?[0-9][0-9 \\-]{5,22}$");     // optional mobile format
 
@@ -40,9 +38,7 @@ public class Member1HouseholdsCRUD {
 
     static Connection conn;   // shared database connection
 
-    // ------------------------------------------------------------
     // SECTION: Input helpers
-    // ------------------------------------------------------------
 
     // Prompts until valid; blank is never accepted for required values; enforces max length
     static String ask(String prompt, boolean required, int maxLen) {
@@ -78,9 +74,7 @@ public class Member1HouseholdsCRUD {
     // Null-safe string for display
     static String nz(String s) { return s == null ? "" : s; }
 
-    // ------------------------------------------------------------
     // SECTION: Database helpers
-    // ------------------------------------------------------------
 
     // Binds parameters to a prepared statement (LocalDate -> java.sql.Date)
     static void bind(PreparedStatement ps, List<Object> p) throws SQLException {
@@ -158,9 +152,7 @@ public class Member1HouseholdsCRUD {
     // Safe rollback (ignores secondary errors)
     static void rollback() { try { conn.rollback(); } catch (SQLException ignored) {} }
 
-    // ------------------------------------------------------------
     // SECTION: Search and load
-    // ------------------------------------------------------------
 
     // Shows the search choices (number -> field) and returns {choice, search text}
     static String[] chooseSearch() {
@@ -481,13 +473,13 @@ public class Member1HouseholdsCRUD {
             + "may still be cultivating a batch planted earlier.");
     }
 
-    // SECTION: Main menu and program entry point
-    public static void main(String[] args) {
-        // Connect using environment variables (with defaults)
-        String host = env("DB_HOST", "localhost"), port = env("DB_PORT", "3306"), db = env("DB_NAME", "G04_V01");
-        String url = "jdbc:mysql://" + host + ":" + port + "/" + db + "?useSSL=false&allowPublicKeyRetrieval=true";
+    // SECTION: Household menu (called from the main menu in com.garden.Main)
+    public static void householdMenu(Scanner keyboard) {
+        IN = keyboard;   // share the one Scanner so System.in is not read by two scanners
+
+        // Connect through the shared DatabaseFuncs helper
         try {
-            conn = DriverManager.getConnection(url, env("DB_USER", "root"), env("DB_PASSWORD", ""));
+            conn = DatabaseFuncs.getConnection();
         } catch (SQLException e) {
             System.out.println("Cannot connect to database: " + e.getMessage());
             return;
@@ -498,15 +490,15 @@ public class Member1HouseholdsCRUD {
             System.out.println("\n=== Household Registration (Member 1) ===\n"
                 + " 1. Register new household\n 2. Search / load household\n 3. Update contact details\n"
                 + " 4. Delete erroneous household\n 5. Report 1 - Household Planting Participation\n"
-                + " 6. Correct a neighborhood label\n 7. Report 2 - Household Planting Activity by Period\n 0. Exit");
+                + " 6. Correct a neighborhood label\n 7. Report 2 - Household Planting Activity by Period\n 0. Back to main menu");
             String c = ask("Choice: ", false, 0);
             try {
                 switch (c) {
-                    case "0" -> { conn.close(); return; }                       // Exit
+                    case "0" -> { conn.close(); return; }                       // Back to main menu
                     case "1" -> create();                                       // Create
                     case "2" -> searchAndLoad(null);                            // Read
-                    case "3" -> searchAndLoad(Member1HouseholdsCRUD::edit);              // Update
-                    case "4" -> searchAndLoad(Member1HouseholdsCRUD::delete);            // Delete
+                    case "3" -> searchAndLoad(Member1HouseholdsCRUD::edit);     // Update
+                    case "4" -> searchAndLoad(Member1HouseholdsCRUD::delete);   // Delete
                     case "5" -> report1();                                      // Report 1
                     case "6" -> correctZone();                                  // Neighborhood label correction
                     case "7" -> report2();                                      // Report 2
@@ -518,7 +510,4 @@ public class Member1HouseholdsCRUD {
             }
         }
     }
-
-    // Reads an environment variable with a default value
-    static String env(String k, String d) { String v = System.getenv(k); return v == null ? d : v; }
 }
