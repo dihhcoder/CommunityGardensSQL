@@ -235,7 +235,7 @@ INSERT INTO RAISED_BEDS (plot_code, mat_code, bed_height, rev_no) VALUES
 -- ==========================================
 
 -- Populate bedrepair (Looks up to raisedbed subclass)
-INSERT INTO BED_REPAIRS (repair_code, plot_code, rep_date, work_desc, cost, rev_no) VALUES
+INSERT INTO BED_REPAIRS (repair_code, plot_code, repair_date, work_desc, cost, rev_no) VALUES
 ('R001', 'P003', '2026-05-12', 'Replaced degraded structural corner bracket', 250.00, 1),
 ('R002', 'P004', '2026-08-20', 'Sealed cosmetic hair cracks on outer concrete face', NULL, 1);
 
