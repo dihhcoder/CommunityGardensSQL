@@ -172,6 +172,43 @@ public class PlantingRepository {
                 """, plantCode, assignCode, cropCode, Date.valueOf(plantDate), methodCode, plantArea);
     }
 
+    /** Earliest and latest saved harvest dates of a batch, and how many entries it has. */
+    public record HarvestBounds(int count, LocalDate first, LocalDate last) {
+    }
+
+    public HarvestBounds harvestBounds(String plantCode) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) AS n, MIN(harvest_date) AS first_date, MAX(harvest_date) AS last_date
+                FROM HARVESTS
+                WHERE plant_code = ?
+                """,
+                (rs, i) -> new HarvestBounds(rs.getInt("n"),
+                        toLocal(rs.getDate("first_date")), toLocal(rs.getDate("last_date"))),
+                plantCode);
+    }
+
+    /** Returns the number of rows changed; 0 means the loaded revision is stale. */
+    public int update(String plantCode, String cropCode, LocalDate plantDate, String methodCode,
+                      BigDecimal plantArea, int revNo) {
+        return jdbc.update("""
+                UPDATE PLANTS
+                SET crop_code = ?, plant_date = ?, met_code = ?, plant_area = ?, rev_no = rev_no + 1
+                WHERE plant_code = ? AND rev_no = ?
+                """, cropCode, Date.valueOf(plantDate), methodCode, plantArea, plantCode, revNo);
+    }
+
+    public int close(String plantCode, LocalDate closeDate, int revNo) {
+        return jdbc.update("""
+                UPDATE PLANTS
+                SET close_date = ?, rev_no = rev_no + 1
+                WHERE plant_code = ? AND rev_no = ?
+                """, Date.valueOf(closeDate), plantCode, revNo);
+    }
+
+    public int delete(String plantCode, int revNo) {
+        return jdbc.update("DELETE FROM PLANTS WHERE plant_code = ? AND rev_no = ?", plantCode, revNo);
+    }
+
     /** Lowercased LIKE pattern with the user's own wildcards escaped. */
     static String likePattern(String text) {
         String escaped = text.toLowerCase()

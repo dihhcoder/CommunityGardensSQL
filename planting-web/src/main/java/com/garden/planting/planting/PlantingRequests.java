@@ -17,4 +17,16 @@ public final class PlantingRequests {
             String methodCode,
             BigDecimal plantArea) {
     }
+
+    /** The planting reference and assignment are not editable; they come from the URL and the saved row. */
+    public record UpdatePlanting(
+            String cropCode,
+            LocalDate plantDate,
+            String methodCode,
+            BigDecimal plantArea,
+            Integer revNo) {
+    }
+
+    public record ClosePlanting(LocalDate closeDate, Integer revNo) {
+    }
 }
