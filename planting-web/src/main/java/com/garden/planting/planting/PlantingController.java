@@ -1,5 +1,6 @@
 package com.garden.planting.planting;
 
+import com.garden.planting.planting.PlantingRequests.ClosePlanting;
 import com.garden.planting.planting.PlantingRequests.CreatePlanting;
 import com.garden.planting.planting.PlantingViews.PlantingDetail;
 import com.garden.planting.planting.PlantingViews.PlantingRow;
@@ -50,5 +51,10 @@ public class PlantingController {
     @ResponseStatus(HttpStatus.CREATED)
     public PlantingDetail create(@RequestBody CreatePlanting request) {
         return service.create(request);
+    }
+
+    @PostMapping("/{plantCode}/close")
+    public PlantingDetail close(@PathVariable String plantCode, @RequestBody ClosePlanting request) {
+        return service.close(plantCode, request);
     }
 }

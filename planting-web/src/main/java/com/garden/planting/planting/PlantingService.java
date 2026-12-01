@@ -3,8 +3,11 @@ package com.garden.planting.planting;
 import com.garden.planting.assignment.AssignmentRepository;
 import com.garden.planting.assignment.AssignmentRepository.AssignmentOption;
 import com.garden.planting.common.NotFoundException;
+import com.garden.planting.common.StaleRevisionException;
 import com.garden.planting.common.ValidationException;
 import com.garden.planting.lookup.LookupRepository;
+import com.garden.planting.planting.PlantingRepository.HarvestBounds;
+import com.garden.planting.planting.PlantingRequests.ClosePlanting;
 import com.garden.planting.planting.PlantingRequests.CreatePlanting;
 import com.garden.planting.planting.PlantingViews.AssignmentContext;
 import com.garden.planting.planting.PlantingViews.PlantingDetail;
@@ -101,6 +104,74 @@ public class PlantingService {
 
         plantings.insert(plantCode, assignCode, cropCode, req.plantDate(), methodCode, req.plantArea());
         return detail(plantCode);
+    }
+
+    /** Records (or corrects) the actual closure date. Closing is not deletion. */
+    @Transactional
+    public PlantingDetail close(String plantCodeIn, ClosePlanting req) {
+        List<String> problems = new ArrayList<>();
+        if (req.closeDate() == null) {
+            problems.add("Closure date is required.");
+        } else if (req.closeDate().isAfter(LocalDate.now(clock))) {
+            problems.add("Closure date cannot be in the future.");
+        }
+        requireRevision(req.revNo(), problems);
+        if (!problems.isEmpty()) {
+            throw new ValidationException("The batch was not closed.", problems);
+        }
+
+        Locked locked = lockForWrite(plantCodeIn, req.revNo());
+        PlantingRow row = locked.row();
+        LocalDate closeDate = req.closeDate();
+        if (closeDate.isBefore(row.plantDate())) {
+            throw new ValidationException("Closure date cannot precede the planting date " + row.plantDate() + ".");
+        }
+        HarvestBounds harvests = plantings.harvestBounds(row.plantCode());
+        if (harvests.last() != null && closeDate.isBefore(harvests.last())) {
+            throw new ValidationException("Closure date cannot precede the last saved harvest on "
+                    + harvests.last() + ".");
+        }
+        LocalDate assignmentEnd = locked.assignment().endDate();
+        if (assignmentEnd != null && closeDate.isAfter(assignmentEnd)) {
+            throw new ValidationException("Closure date cannot be after assignment "
+                    + locked.assignment().assignCode() + " ended on " + assignmentEnd + ".");
+        }
+        // A corrected, later closure date makes the batch occupy space for longer.
+        checkFitsPlot(row.plantArea(), row.plantDate(), closeDate, locked.assignment(), row.plantCode());
+
+        if (plantings.close(row.plantCode(), closeDate, req.revNo()) != 1) {
+            throw stale(row.plantCode());
+        }
+        return detail(row.plantCode());
+    }
+
+    private record Locked(PlantingRow row, AssignmentOption assignment) {
+    }
+
+    /** Locks the plot and assignment of an existing batch and checks the loaded revision. */
+    private Locked lockForWrite(String plantCodeIn, int revNo) {
+        String code = Codes.normalize(plantCodeIn);
+        PlantingRow before = plantings.find(code)
+                .orElseThrow(() -> new NotFoundException("Planting batch " + code + " does not exist."));
+        AssignmentOption assignment = assignments.lockForPlanting(before.assignCode())
+                .orElseThrow(() -> new NotFoundException("Assignment " + before.assignCode() + " does not exist."));
+        PlantingRow row = plantings.find(code)
+                .orElseThrow(() -> new NotFoundException("Planting batch " + code + " was deleted by someone else."));
+        if (row.revNo() != revNo) {
+            throw stale(code);
+        }
+        return new Locked(row, assignment);
+    }
+
+    private static void requireRevision(Integer revNo, List<String> problems) {
+        if (revNo == null) {
+            problems.add("The loaded revision number is missing. Reload the batch.");
+        }
+    }
+
+    private static StaleRevisionException stale(String code) {
+        return new StaleRevisionException("Batch " + code
+                + " was changed by someone else after you loaded it. Reload it to see the latest values.");
     }
 
     private void checkPlantDate(LocalDate plantDate, List<String> problems) {
