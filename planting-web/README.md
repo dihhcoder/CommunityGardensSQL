@@ -1,6 +1,6 @@
 # Planting Web (Member 3)
 
-Planting-batch management and Report 3 for the Community Gardens project.
+Planting-batch management and Reports 1 to 3 for the Community Gardens project.
 
 ## Run
 
