@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plots · Community Garden</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Community Garden</span>
+        <nav class="nav">
+            <a href="index.html">Batches</a>
+            <a href="new.html">New batch</a>
+            <a href="households.html">Households</a>
+            <a href="plots.html">Plots</a>
+            <a href="report1.html">Report 1</a>
+            <a href="report2.html">Report 2</a>
+            <a href="report.html">Report 3</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Plots</h1>
+        </div>
+        <a class="button" href="plot-new.html">+ New plot</a>
+    </div>
+
+    <form id="search" class="card">
+        <div class="form-grid">
+            <div class="field">
+                <label for="plot">Plot code</label>
+                <input id="plot" name="plot" placeholder="e.g. P001">
+            </div>
+            <div class="field">
+                <label for="location">Location</label>
+                <input id="location" name="location">
+            </div>
+            <div class="field">
+                <label for="type">Plot type</label>
+                <select id="type" name="type"></select>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit">Search</button>
+            <button type="reset" class="secondary">Clear</button>
+        </div>
+    </form>
+
+    <div id="messages"></div>
+
+    <section class="card">
+        <h2 id="resultTitle">Plots</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Plot code</th>
+                    <th>Location</th>
+                    <th>Plot type</th>
+                    <th class="num">Usable area</th>
+                </tr>
+                </thead>
+                <tbody id="results"></tbody>
+            </table>
+        </div>
+        <div id="empty" class="empty hidden"></div>
+    </section>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/plots.js"></script>
+</body>
+</html>
