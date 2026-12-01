@@ -12,12 +12,27 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/reports")
 public class ReportController {
 
-    private final CropEstablishmentService cropEstablishment;
+    private final HouseholdParticipationService householdParticipation;
     private final PlotAllocationService plotAllocation;
+    private final CropEstablishmentService cropEstablishment;
 
-    public ReportController(CropEstablishmentService cropEstablishment, PlotAllocationService plotAllocation) {
-        this.cropEstablishment = cropEstablishment;
+    public ReportController(HouseholdParticipationService householdParticipation,
+                            PlotAllocationService plotAllocation,
+                            CropEstablishmentService cropEstablishment) {
+        this.householdParticipation = householdParticipation;
         this.plotAllocation = plotAllocation;
+        this.cropEstablishment = cropEstablishment;
+    }
+
+    @GetMapping("/household-participation")
+    public HouseholdParticipationService.Report householdParticipation(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) String household,
+            @RequestParam(required = false) String label,
+            @RequestParam(required = false) String zone,
+            @RequestParam(required = false) Integer minBatches) {
+        return householdParticipation.run(from, to, household, label, zone, minBatches);
     }
 
     @GetMapping("/plot-allocation-starts")
