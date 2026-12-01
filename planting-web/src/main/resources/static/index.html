@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Planting Batches · Community Garden</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Community Garden <small>Planting</small></span>
+        <nav class="nav">
+            <a href="index.html">Batches</a>
+            <a href="new.html">New batch</a>
+            <a href="report1.html">Report 1</a>
+            <a href="report2.html">Report 2</a>
+            <a href="report.html">Report 3</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Planting batches</h1>
+            <p class="subtitle">Search batches, then open one to see its assignment and harvest entries.</p>
+        </div>
+        <a class="button" href="new.html">+ New batch</a>
+    </div>
+
+    <form id="search" class="card">
+        <div class="form-grid">
+            <div class="field">
+                <label for="plantCode">Planting reference</label>
+                <input id="plantCode" name="plantCode" placeholder="e.g. PL01">
+            </div>
+            <div class="field">
+                <label for="crop">Crop code or name</label>
+                <input id="crop" name="crop" list="cropList" placeholder="e.g. C001 or Tomato">
+                <datalist id="cropList"></datalist>
+            </div>
+            <div class="field">
+                <label for="household">Household</label>
+                <input id="household" name="household" placeholder="Number or label">
+            </div>
+            <div class="field">
+                <label for="plot">Plot</label>
+                <input id="plot" name="plot" placeholder="e.g. P001">
+            </div>
+            <div class="field">
+                <label for="method">Method</label>
+                <select id="method" name="method"></select>
+            </div>
+            <div class="field">
+                <label for="from">Planted from</label>
+                <input id="from" name="from" type="date">
+            </div>
+            <div class="field">
+                <label for="to">Planted to</label>
+                <input id="to" name="to" type="date">
+            </div>
+            <div class="field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="ALL">All batches</option>
+                    <option value="ONGOING">Ongoing only</option>
+                    <option value="CLOSED">Closed only</option>
+                </select>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit">Search</button>
+            <button type="reset" class="secondary">Clear filters</button>
+            <span class="subtitle">Blank fields and "All" do not restrict the search.</span>
+        </div>
+    </form>
+
+    <div id="messages"></div>
+
+    <section class="card">
+        <h2 id="resultTitle">Results</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Household</th>
+                    <th>Plot</th>
+                    <th>Crop</th>
+                    <th>Planted</th>
+                    <th>Method</th>
+                    <th class="num">Area</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="results"></tbody>
+            </table>
+        </div>
+        <div id="empty" class="empty hidden"></div>
+    </section>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/plantings.js"></script>
+</body>
+</html>
