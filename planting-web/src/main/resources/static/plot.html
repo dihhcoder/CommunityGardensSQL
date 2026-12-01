@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plot · Community Garden</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Community Garden</span>
+        <nav class="nav">
+            <a href="index.html">Batches</a>
+            <a href="new.html">New batch</a>
+            <a href="households.html">Households</a>
+            <a href="plots.html">Plots</a>
+            <a href="report1.html">Report 1</a>
+            <a href="report2.html">Report 2</a>
+            <a href="report.html">Report 3</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <p><a href="plots.html">&larr; Back to plots</a></p>
+    <div class="page-head">
+        <div>
+            <h1 id="title">Plot</h1>
+            <p class="subtitle" id="subtitle"></p>
+        </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="content" class="hidden">
+        <section class="card">
+            <h2>Plot</h2>
+            <dl class="facts" id="facts"></dl>
+            <div class="actions">
+                <button type="button" class="secondary" id="openEdit">Update plot details</button>
+                <button type="button" class="danger" id="openDelete">Delete plot</button>
+            </div>
+            <p class="subtitle" id="deleteNote"></p>
+
+            <form id="editForm" class="hidden" style="margin-top: 18px">
+                <h2>Update plot details</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="editLocation">Location</label>
+                        <input id="editLocation" maxlength="100" required>
+                    </div>
+                    <div class="field">
+                        <label for="editArea">Usable area (m²)</label>
+                        <input id="editArea" type="number" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="field ground-only">
+                        <label for="editTexture">Soil texture</label>
+                        <select id="editTexture"></select>
+                    </div>
+                    <div class="field ground-only">
+                        <label for="editPh">Soil pH (blank if unassessed)</label>
+                        <input id="editPh" type="number" min="0" max="14" step="0.01">
+                    </div>
+                    <div class="field raised-only">
+                        <label for="editMaterial">Bed material</label>
+                        <select id="editMaterial"></select>
+                    </div>
+                    <div class="field raised-only">
+                        <label for="editHeight">Bed height (cm)</label>
+                        <input id="editHeight" type="number" min="0.01" step="0.01">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="submit">Save changes</button>
+                    <button type="button" class="secondary" id="cancelEdit">Cancel</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+<dialog id="deleteDialog">
+    <h2 id="deleteTitle">Delete this plot?</h2>
+    <div class="actions">
+        <button type="button" class="danger" id="confirmDelete">Delete plot</button>
+        <button type="button" class="secondary" id="cancelDelete">Keep it</button>
+    </div>
+</dialog>
+
+<script src="js/app.js"></script>
+<script src="js/plot.js"></script>
+</body>
+</html>
