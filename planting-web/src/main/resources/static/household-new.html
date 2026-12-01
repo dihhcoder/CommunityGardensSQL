@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New Household · Community Garden</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Community Garden</span>
+        <nav class="nav">
+            <a href="index.html">Batches</a>
+            <a href="new.html">New batch</a>
+            <a href="households.html">Households</a>
+            <a href="plots.html">Plots</a>
+            <a href="report1.html">Report 1</a>
+            <a href="report2.html">Report 2</a>
+            <a href="report.html">Report 3</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>New household registration</h1>
+        </div>
+    </div>
+
+    <form id="check" class="card">
+        <h2>1. Search for possible existing registrations</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label for="field">Search by</label>
+                <select id="field" name="field"></select>
+            </div>
+            <div class="field">
+                <label for="q">Search text</label>
+                <input id="q" name="q">
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="secondary">Search</button>
+        </div>
+        <div id="checkResult"></div>
+    </form>
+
+    <form id="form" class="card">
+        <h2>2. Registration</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label for="code">Issued household number</label>
+                <input id="code" maxlength="5" placeholder="e.g. H004" required>
+            </div>
+            <div class="field">
+                <label for="registered">Registration date</label>
+                <input id="registered" type="date" required>
+            </div>
+            <div class="field">
+                <label for="label">Household label</label>
+                <input id="label" maxlength="100" required>
+            </div>
+            <div class="field">
+                <label for="contact">Contact name</label>
+                <input id="contact" maxlength="100" required>
+            </div>
+            <div class="field">
+                <label for="mobile">Mobile (optional)</label>
+                <input id="mobile" maxlength="24">
+            </div>
+            <div class="field">
+                <label for="address">Address</label>
+                <input id="address" maxlength="100" required>
+            </div>
+            <div class="field">
+                <label for="zoneCode">Neighborhood code</label>
+                <input id="zoneCode" maxlength="5" list="zoneList" required>
+                <datalist id="zoneList"></datalist>
+            </div>
+            <div class="field">
+                <label for="zoneLabel">Matching neighborhood label</label>
+                <input id="zoneLabel" maxlength="100" required>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit">Register household</button>
+            <a class="button secondary" href="households.html">Cancel</a>
+        </div>
+    </form>
+
+    <div id="messages"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/household-new.js"></script>
+</body>
+</html>

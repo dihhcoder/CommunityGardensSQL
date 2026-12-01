@@ -28,21 +28,13 @@ function renderAssignments() {
 
     if (eligible.length === 0) {
         noAssignments.textContent = plantDate.value
-            ? "No assignment covers " + plantDate.value + " for these filters. A batch cannot be created until an eligible assignment exists."
-            : "No assignments match these filters. A batch cannot be created until an eligible assignment exists.";
+            ? "No assignment covers " + plantDate.value + " for these filters."
+            : "No assignments match these filters.";
         noAssignments.classList.remove("hidden");
     } else {
         noAssignments.classList.add("hidden");
     }
     submit.disabled = eligible.length === 0;
-    updateAreaHint();
-}
-
-function updateAreaHint() {
-    const a = eligible.find((x) => x.assignCode === selected);
-    document.getElementById("areaHint").textContent = a
-        ? "Plot " + a.plotCode + " has " + Number(a.plotArea).toFixed(2) + " m² usable; batches growing at the same time must fit together."
-        : "Must fit within the plot's free area.";
 }
 
 let timer = null;
@@ -113,8 +105,7 @@ form.addEventListener("submit", async (event) => {
             (c) => c.code + " · " + c.name + " (" + c.variety + ")", "Choose a crop");
         document.getElementById("methods").innerHTML = methods.map((m) => '<label class="choice">'
             + '<input type="radio" name="method" value="' + esc(m.code) + '" required>'
-            + "<span><strong>" + esc(m.label) + "</strong>"
-            + '<span class="sub">' + esc(m.description) + ". " + esc(m.guide) + "</span></span>"
+            + "<span><strong>" + esc(m.label) + "</strong></span>"
             + "</label>").join("");
     } catch (e) {
         showError(messages, e);

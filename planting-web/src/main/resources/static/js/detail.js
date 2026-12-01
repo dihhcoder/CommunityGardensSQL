@@ -72,7 +72,7 @@ function renderActions(detail) {
     const deleteButton = document.getElementById("openDelete");
     deleteButton.disabled = harvested;
     document.getElementById("deleteNote").textContent = harvested
-        ? "This batch has harvest entries, so it is kept as history and cannot be deleted."
+        ? "Batches with harvest entries cannot be deleted."
         : "";
 }
 
@@ -108,11 +108,6 @@ function openClose() {
     date.min = lastHarvest > p.plantDate ? lastHarvest : p.plantDate;
     date.max = a.endDate && a.endDate < todayIso() ? a.endDate : todayIso();
     document.getElementById("closeTitle").textContent = p.closeDate ? "Correct closure date" : "Close batch";
-    const rules = ["on or after the planting date " + p.plantDate];
-    if (lastHarvest) rules.push("on or after the last harvest " + lastHarvest);
-    if (a.endDate) rules.push("on or before the assignment end " + a.endDate);
-    rules.push("not in the future");
-    document.getElementById("closeHint").textContent = "The date must be " + rules.join(", ") + ".";
     closeForm.classList.remove("hidden");
 }
 

@@ -1,6 +1,7 @@
 package com.garden.planting.lookup;
 
 import com.garden.planting.lookup.Lookups.Crop;
+import com.garden.planting.lookup.Lookups.Detail;
 import com.garden.planting.lookup.Lookups.Method;
 import com.garden.planting.lookup.Lookups.PlotType;
 import java.util.List;
@@ -31,5 +32,15 @@ public class LookupController {
     @GetMapping("/plot-types")
     public List<PlotType> plotTypes() {
         return lookups.plotTypes();
+    }
+
+    @GetMapping("/textures")
+    public List<Detail> textures() {
+        return lookups.textures();
+    }
+
+    @GetMapping("/materials")
+    public List<Detail> materials() {
+        return lookups.materials();
     }
 }

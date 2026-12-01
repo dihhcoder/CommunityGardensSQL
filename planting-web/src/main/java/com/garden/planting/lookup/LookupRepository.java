@@ -1,6 +1,7 @@
 package com.garden.planting.lookup;
 
 import com.garden.planting.lookup.Lookups.Crop;
+import com.garden.planting.lookup.Lookups.Detail;
 import com.garden.planting.lookup.Lookups.Method;
 import com.garden.planting.lookup.Lookups.PlotType;
 import java.util.List;
@@ -66,5 +67,23 @@ public class LookupRepository {
                 FROM TYPES_LOOKUP
                 ORDER BY plot_type
                 """, PLOT_TYPE);
+    }
+
+    public List<Detail> textures() {
+        return jdbc.query("""
+                SELECT tex_code, soil_tex, tex_desc, tex_guide
+                FROM TEXTURES
+                ORDER BY soil_tex
+                """, (rs, i) -> new Detail(rs.getString("tex_code"), rs.getString("soil_tex"),
+                        rs.getString("tex_desc"), rs.getString("tex_guide")));
+    }
+
+    public List<Detail> materials() {
+        return jdbc.query("""
+                SELECT mat_code, bed_mat, mat_desc, mat_guide
+                FROM MATERIALS
+                ORDER BY bed_mat
+                """, (rs, i) -> new Detail(rs.getString("mat_code"), rs.getString("bed_mat"),
+                        rs.getString("mat_desc"), rs.getString("mat_guide")));
     }
 }

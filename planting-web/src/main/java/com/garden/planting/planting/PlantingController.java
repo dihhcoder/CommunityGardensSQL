@@ -1,5 +1,6 @@
 package com.garden.planting.planting;
 
+import com.garden.planting.assignment.AllocationRepository.Allocation;
 import com.garden.planting.planting.PlantingRequests.ClosePlanting;
 import com.garden.planting.planting.PlantingRequests.CreatePlanting;
 import com.garden.planting.planting.PlantingRequests.UpdatePlanting;
@@ -27,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PlantingController {
 
     private final PlantingService service;
+    private final CloseAndReleaseService closeAndRelease;
 
-    public PlantingController(PlantingService service) {
+    public PlantingController(PlantingService service, CloseAndReleaseService closeAndRelease) {
         this.service = service;
+        this.closeAndRelease = closeAndRelease;
     }
 
     @GetMapping
@@ -70,5 +73,12 @@ public class PlantingController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String plantCode, @RequestParam(required = false) Integer revNo) {
         service.delete(plantCode, revNo);
+    }
+
+    /** Closes the listed batches and releases their assignment together, or saves nothing. */
+    @PostMapping("/close-and-release/{assignCode}")
+    public Allocation closeAndRelease(@PathVariable String assignCode,
+                                      @RequestBody CloseAndReleaseService.CloseAndRelease request) {
+        return closeAndRelease.closeAndRelease(assignCode, request);
     }
 }

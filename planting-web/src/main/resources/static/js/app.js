@@ -7,6 +7,7 @@ class ApiError extends Error {
         this.status = status;
         this.kind = body && body.kind ? body.kind : "unknown";
         this.details = body && Array.isArray(body.details) ? body.details : [];
+        this.confirm = body && body.confirm ? body.confirm : null;
     }
 }
 
@@ -100,6 +101,41 @@ function showError(container, error, onReload) {
     const button = container.querySelector("[data-reload]");
     if (button) button.addEventListener("click", onReload);
     container.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+/** Shows a review question (like a console "Continue? [y/N]") and resolves true on Continue. */
+function askReview(container, error) {
+    const details = error.details.length
+        ? "<ul>" + error.details.map((d) => "<li>" + esc(d) + "</li>").join("") + "</ul>"
+        : "";
+    container.innerHTML = '<div class="notice warn"><strong>' + esc(error.message) + "</strong>" + details
+        + '<div class="actions"><button type="button" data-yes>Continue</button>'
+        + '<button type="button" class="secondary" data-no>Cancel</button></div></div>';
+    container.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return new Promise((resolve) => {
+        container.querySelector("[data-yes]").addEventListener("click", () => resolve(true));
+        container.querySelector("[data-no]").addEventListener("click", () => {
+            clearMessages(container);
+            resolve(false);
+        });
+    });
+}
+
+/**
+ * Runs a save; each "review" answer is shown to the user and, if they continue,
+ * the save is sent again with that confirmation flag set. Returns null if cancelled.
+ */
+async function saveWithReview(container, send) {
+    const flags = {};
+    for (;;) {
+        try {
+            return await send(flags);
+        } catch (e) {
+            if (e.kind !== "review" || !e.confirm) throw e;
+            if (!(await askReview(container, e))) return null;
+            flags[e.confirm] = true;
+        }
+    }
 }
 
 function showNotice(container, kind, html) {

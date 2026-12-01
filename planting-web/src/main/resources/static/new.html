@@ -12,10 +12,12 @@
 <body>
 <header class="topbar">
     <div class="topbar-inner">
-        <span class="brand">Community Garden <small>Planting</small></span>
+        <span class="brand">Community Garden</span>
         <nav class="nav">
             <a href="index.html">Batches</a>
             <a href="new.html">New batch</a>
+            <a href="households.html">Households</a>
+            <a href="plots.html">Plots</a>
             <a href="report1.html">Report 1</a>
             <a href="report2.html">Report 2</a>
             <a href="report.html">Report 3</a>
@@ -27,7 +29,6 @@
     <div class="page-head">
         <div>
             <h1>New planting batch</h1>
-            <p class="subtitle">Pick the assignment the crop was planted under, then describe the batch.</p>
         </div>
     </div>
 
@@ -40,7 +41,6 @@
                 <div class="field">
                     <label for="plantDate">Actual planting date</label>
                     <input id="plantDate" name="plantDate" type="date" required>
-                    <span class="hint">Only assignments covering this date are listed.</span>
                 </div>
                 <div class="field">
                     <label for="household">Household</label>
@@ -75,7 +75,6 @@
                 <div class="field">
                     <label for="plantCode">Planting reference</label>
                     <input id="plantCode" maxlength="5" placeholder="e.g. PL06" required>
-                    <span class="hint">1 to 5 letters or digits, from the planting log.</span>
                 </div>
                 <div class="field">
                     <label for="cropCode">Crop</label>
@@ -84,7 +83,6 @@
                 <div class="field">
                     <label for="plantArea">Batch area (m²)</label>
                     <input id="plantArea" type="number" step="0.01" min="0.01" required>
-                    <span class="hint" id="areaHint">Must fit within the plot's free area.</span>
                 </div>
             </div>
             <div class="field" style="margin-top: 16px">

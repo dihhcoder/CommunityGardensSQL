@@ -14,4 +14,8 @@ public final class Lookups {
 
     public record PlotType(String code, String label, String description) {
     }
+
+    /** Soil texture or bed material, with its shared description and guidance. */
+    public record Detail(String code, String label, String description, String guide) {
+    }
 }
