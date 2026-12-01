@@ -1,5 +1,6 @@
 package com.garden.planting.common;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -23,6 +24,14 @@ public class ApiErrorHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Map<String, Object>> handleApi(ApiException e) {
+        if (e instanceof ReviewRequiredException review) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("error", e.getMessage());
+            map.put("kind", e.kind());
+            map.put("details", e.details());
+            map.put("confirm", review.confirm());
+            return ResponseEntity.status(e.status()).body(map);
+        }
         return body(e.status(), e.getMessage(), e.kind(), e.details());
     }
 
