@@ -9,6 +9,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -41,8 +42,9 @@ public class ApiErrorHandler {
                 "bad_request", List.of());
     }
 
-    @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<Map<String, Object>> handleDatabase(DataAccessException e) {
+    /** Also covers failing to open a transaction, e.g. when MySQL is not running. */
+    @ExceptionHandler({DataAccessException.class, TransactionException.class})
+    ResponseEntity<Map<String, Object>> handleDatabase(RuntimeException e) {
         log.error("Database error", e);
         return body(HttpStatus.SERVICE_UNAVAILABLE,
                 "The database could not complete the request. Nothing was saved.",
