@@ -2,6 +2,7 @@ package com.garden.planting.planting;
 
 import com.garden.planting.assignment.AssignmentRepository;
 import com.garden.planting.assignment.AssignmentRepository.AssignmentOption;
+import com.garden.planting.common.BlockedException;
 import com.garden.planting.common.NotFoundException;
 import com.garden.planting.common.StaleRevisionException;
 import com.garden.planting.common.ValidationException;
@@ -9,6 +10,7 @@ import com.garden.planting.lookup.LookupRepository;
 import com.garden.planting.planting.PlantingRepository.HarvestBounds;
 import com.garden.planting.planting.PlantingRequests.ClosePlanting;
 import com.garden.planting.planting.PlantingRequests.CreatePlanting;
+import com.garden.planting.planting.PlantingRequests.UpdatePlanting;
 import com.garden.planting.planting.PlantingViews.AssignmentContext;
 import com.garden.planting.planting.PlantingViews.PlantingDetail;
 import com.garden.planting.planting.PlantingViews.PlantingRow;
@@ -104,6 +106,57 @@ public class PlantingService {
 
         plantings.insert(plantCode, assignCode, cropCode, req.plantDate(), methodCode, req.plantArea());
         return detail(plantCode);
+    }
+
+    /** Corrects crop, planting date, method or area. Reference and assignment stay as saved. */
+    @Transactional
+    public PlantingDetail update(String plantCodeIn, UpdatePlanting req) {
+        String cropCode = Codes.normalize(req.cropCode());
+        String methodCode = Codes.normalize(req.methodCode());
+        List<String> problems = new ArrayList<>();
+        if (cropCode.isEmpty()) {
+            problems.add("Crop code is required.");
+        } else if (lookups.crop(cropCode).isEmpty()) {
+            problems.add("Crop code " + cropCode + " is not in the crop register.");
+        }
+        if (methodCode.isEmpty()) {
+            problems.add("Establishment method is required.");
+        } else if (lookups.method(methodCode).isEmpty()) {
+            problems.add("Method " + methodCode + " is not a permitted establishment method.");
+        }
+        checkPlantDate(req.plantDate(), problems);
+        checkArea(req.plantArea(), problems);
+        requireRevision(req.revNo(), problems);
+        if (!problems.isEmpty()) {
+            throw new ValidationException("The changes were not saved.", problems);
+        }
+
+        Locked locked = lockForWrite(plantCodeIn, req.revNo());
+        PlantingRow row = locked.row();
+        HarvestBounds harvests = plantings.harvestBounds(row.plantCode());
+
+        if (harvests.count() > 0 && !cropCode.equals(row.cropCode())) {
+            throw new BlockedException("Batch " + row.plantCode() + " already has " + harvests.count()
+                    + " harvest entr" + (harvests.count() == 1 ? "y" : "ies")
+                    + ", so its crop cannot be replaced. Record a new batch instead.");
+        }
+        checkWithinAssignment(req.plantDate(), locked.assignment());
+        if (row.closeDate() != null && req.plantDate().isAfter(row.closeDate())) {
+            throw new ValidationException("Planting date cannot be after the batch closure date "
+                    + row.closeDate() + ".");
+        }
+        if (harvests.first() != null && req.plantDate().isAfter(harvests.first())) {
+            throw new ValidationException("Planting date cannot be after the first saved harvest on "
+                    + harvests.first() + ".");
+        }
+        LocalDate occupiedTo = row.closeDate() != null ? row.closeDate() : locked.assignment().endDate();
+        checkFitsPlot(req.plantArea(), req.plantDate(), occupiedTo, locked.assignment(), row.plantCode());
+
+        if (plantings.update(row.plantCode(), cropCode, req.plantDate(), methodCode,
+                req.plantArea(), req.revNo()) != 1) {
+            throw stale(row.plantCode());
+        }
+        return detail(row.plantCode());
     }
 
     /** Records (or corrects) the actual closure date. Closing is not deletion. */

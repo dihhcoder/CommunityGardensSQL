@@ -2,6 +2,7 @@ package com.garden.planting.planting;
 
 import com.garden.planting.planting.PlantingRequests.ClosePlanting;
 import com.garden.planting.planting.PlantingRequests.CreatePlanting;
+import com.garden.planting.planting.PlantingRequests.UpdatePlanting;
 import com.garden.planting.planting.PlantingViews.PlantingDetail;
 import com.garden.planting.planting.PlantingViews.PlantingRow;
 import com.garden.planting.planting.PlantingViews.SearchCriteria;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -51,6 +53,11 @@ public class PlantingController {
     @ResponseStatus(HttpStatus.CREATED)
     public PlantingDetail create(@RequestBody CreatePlanting request) {
         return service.create(request);
+    }
+
+    @PutMapping("/{plantCode}")
+    public PlantingDetail update(@PathVariable String plantCode, @RequestBody UpdatePlanting request) {
+        return service.update(plantCode, request);
     }
 
     @PostMapping("/{plantCode}/close")
