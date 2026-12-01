@@ -147,6 +147,65 @@
                 </div>
             </form>
         </section>
+        <section class="card hidden" id="repairSection">
+            <h2>Raised-bed repairs</h2>
+            <form id="repairSearch" class="form-grid">
+                <div class="field">
+                    <label for="rCode">Repair code</label>
+                    <input id="rCode" name="repair">
+                </div>
+                <div class="field">
+                    <label for="rFrom">Repair date from</label>
+                    <input id="rFrom" name="from" type="date">
+                </div>
+                <div class="field">
+                    <label for="rTo">Repair date to</label>
+                    <input id="rTo" name="to" type="date">
+                </div>
+            </form>
+            <div class="actions">
+                <button type="submit" form="repairSearch" class="secondary">Search</button>
+                <button type="button" id="openRepair">Record a repair</button>
+            </div>
+            <div id="repairMessages"></div>
+            <div class="table-wrap" style="margin-top: 14px">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Repair</th>
+                        <th>Date</th>
+                        <th>Completed work</th>
+                        <th class="num">Expense</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="repairRows"></tbody>
+                </table>
+            </div>
+            <div id="noRepairRows" class="empty hidden">No repairs recorded for this raised bed.</div>
+
+            <form id="repairForm" class="hidden" style="margin-top: 18px">
+                <h2 id="repairTitle">Record a repair</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="gDate">Repair date</label>
+                        <input id="gDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label for="gDesc">Completed work</label>
+                        <input id="gDesc" maxlength="255">
+                    </div>
+                    <div class="field">
+                        <label for="gCost">Expense in pesos (blank if unknown)</label>
+                        <input id="gCost" type="number" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="submit">Save</button>
+                    <button type="button" class="secondary" id="cancelRepair">Cancel</button>
+                </div>
+            </form>
+        </section>
     </div>
 </main>
 
@@ -169,5 +228,6 @@
 <script src="js/app.js"></script>
 <script src="js/plot.js"></script>
 <script src="js/plot-assignments.js"></script>
+<script src="js/plot-repairs.js"></script>
 </body>
 </html>
