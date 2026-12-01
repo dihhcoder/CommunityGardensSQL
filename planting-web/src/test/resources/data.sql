@@ -8,6 +8,16 @@ INSERT INTO TYPES_LOOKUP (type_code, plot_type, plot_desc) VALUES
 ('GND', 'Ground', 'Ground-level growing plot'),
 ('RSD', 'Raised', 'Constructed raised bed');
 
+INSERT INTO TEXTURES (tex_code, soil_tex, tex_desc, tex_guide) VALUES
+('SDY', 'Sandy', 'Coarse-textured soil with high drainage capacity', 'Requires frequent watering.'),
+('LMY', 'Loamy', 'Balanced soil mixture of sand, silt, and clay', 'Maintain regular mulching.'),
+('CLY', 'Clayey', 'Fine-textured dense soil with high nutrient retention', 'Aerate regularly.');
+
+INSERT INTO MATERIALS (mat_code, bed_mat, mat_desc, mat_guide) VALUES
+('WOD', 'Wood', 'Untreated cedar or redwood frames', 'Inspect annually for rot.'),
+('CON', 'Concrete', 'Pre-cast concrete block perimeters', 'Check for cracks.'),
+('MET', 'Metal', 'Corrugated galvanized steel', 'Keep edge linings intact.');
+
 INSERT INTO METHODS (met_code, method, met_desc, met_guide) VALUES
 ('DIR', 'Direct', 'Seeds sown directly into the plot', 'Sow at the recommended depth.'),
 ('TRN', 'Transplant', 'Nursery seedlings moved into the plot', 'Harden off seedlings first.');
@@ -29,6 +39,20 @@ INSERT INTO PLOTS (plot_code, plot_location, plot_area, type_code) VALUES
 ('P002', 'Sector A - Row 2', 20.00, 'GND'),
 ('P003', 'Terrace B - Bed 1', 6.00, 'RSD'),
 ('P004', 'Terrace B - Bed 2', 8.50, 'RSD');
+
+-- P002 has an unassessed pH (blank, not zero).
+INSERT INTO GROUND_PLOTS (plot_code, tex_code, ph_level) VALUES
+('P001', 'LMY', 6.50),
+('P002', 'CLY', NULL);
+
+INSERT INTO RAISED_BEDS (plot_code, mat_code, bed_height) VALUES
+('P003', 'WOD', 30.00),
+('P004', 'CON', 45.00);
+
+-- R002 has an unknown expense (blank, not zero). P004 has no repairs.
+INSERT INTO BED_REPAIRS (repair_code, plot_code, repair_date, work_desc, cost) VALUES
+('R001', 'P003', '2025-03-02', 'Replaced rotten side board', 850.00),
+('R002', 'P003', '2025-08-10', 'Tightened corner brackets', NULL);
 
 -- P003 was reassigned: A002 (Cruz) ended, then A003 (Reyes) started the next day.
 INSERT INTO ASSIGNMENTS (assign_code, hh_code, plot_code, start_date, end_date, remarks) VALUES

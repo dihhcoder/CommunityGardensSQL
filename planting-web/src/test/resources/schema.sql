@@ -26,6 +26,22 @@ CREATE TABLE TYPES_LOOKUP (
     rev_no INT NOT NULL DEFAULT 1
 );
 
+CREATE TABLE TEXTURES (
+    tex_code VARCHAR(5) PRIMARY KEY,
+    soil_tex VARCHAR(50) NOT NULL,
+    tex_desc VARCHAR(255) NOT NULL,
+    tex_guide VARCHAR(255) NOT NULL,
+    rev_no INT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE MATERIALS (
+    mat_code VARCHAR(5) PRIMARY KEY,
+    bed_mat VARCHAR(50) NOT NULL,
+    mat_desc VARCHAR(255) NOT NULL,
+    mat_guide VARCHAR(255) NOT NULL,
+    rev_no INT NOT NULL DEFAULT 1
+);
+
 CREATE TABLE PLOTS (
     plot_code VARCHAR(5) PRIMARY KEY,
     plot_location VARCHAR(100) NOT NULL,
@@ -34,6 +50,37 @@ CREATE TABLE PLOTS (
     rev_no INT NOT NULL DEFAULT 1,
     FOREIGN KEY (type_code) REFERENCES TYPES_LOOKUP(type_code),
     CHECK (plot_area > 0)
+);
+
+CREATE TABLE RAISED_BEDS (
+    plot_code VARCHAR(5) PRIMARY KEY,
+    mat_code VARCHAR(5) NOT NULL,
+    bed_height DECIMAL(8,2) NOT NULL,
+    rev_no INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (plot_code) REFERENCES PLOTS(plot_code),
+    FOREIGN KEY (mat_code) REFERENCES MATERIALS(mat_code),
+    CHECK (bed_height > 0)
+);
+
+CREATE TABLE GROUND_PLOTS (
+    plot_code VARCHAR(5) PRIMARY KEY,
+    tex_code VARCHAR(5) NOT NULL,
+    ph_level DECIMAL(4,2) NULL,
+    rev_no INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (plot_code) REFERENCES PLOTS(plot_code),
+    FOREIGN KEY (tex_code) REFERENCES TEXTURES(tex_code),
+    CHECK (ph_level IS NULL OR ph_level BETWEEN 0 AND 14)
+);
+
+CREATE TABLE BED_REPAIRS (
+    repair_code VARCHAR(5) PRIMARY KEY,
+    plot_code VARCHAR(5) NOT NULL,
+    repair_date DATE NOT NULL,
+    work_desc VARCHAR(255) NOT NULL,
+    cost DECIMAL(10,2) NULL,
+    rev_no INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (plot_code) REFERENCES RAISED_BEDS(plot_code),
+    CHECK (cost IS NULL OR cost >= 0)
 );
 
 CREATE TABLE ASSIGNMENTS (
