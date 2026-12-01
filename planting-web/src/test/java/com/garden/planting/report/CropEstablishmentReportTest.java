@@ -89,7 +89,8 @@ class CropEstablishmentReportTest {
         assertThat(byLabel.rows()).extracting(Row::cropCode).containsExactly("C003", "C001");
         Report byCode = report.run(d(2025, 1, 1), d(2025, 12, 31), null, null, "rsd", null);
         assertThat(byCode.rows()).hasSize(2);
-        assertThat(byLabel.filters()).containsEntry("Plot type", "RAISED");
+        assertThat(byLabel.filters()).containsEntry("Plot type", "Raised");
+        assertThat(byCode.filters()).containsEntry("Plot type", "Raised");
     }
 
     @Test
@@ -102,6 +103,7 @@ class CropEstablishmentReportTest {
     void methodFilter() {
         Report r = report.run(d(2025, 1, 1), d(2025, 12, 31), null, "dir", null, null);
         assertThat(r.rows()).extracting(Row::cropCode).containsExactly("C002", "C004", "C003");
+        assertThat(r.filters()).containsEntry("Method", "Direct");
     }
 
     @Test

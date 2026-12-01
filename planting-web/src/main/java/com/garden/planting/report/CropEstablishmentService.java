@@ -1,6 +1,9 @@
 package com.garden.planting.report;
 
 import com.garden.planting.common.ValidationException;
+import com.garden.planting.lookup.LookupRepository;
+import com.garden.planting.lookup.Lookups.Method;
+import com.garden.planting.lookup.Lookups.PlotType;
 import com.garden.planting.report.CropEstablishmentRepository.Row;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,9 +33,11 @@ public class CropEstablishmentService {
     }
 
     private final CropEstablishmentRepository repository;
+    private final LookupRepository lookups;
 
-    public CropEstablishmentService(CropEstablishmentRepository repository) {
+    public CropEstablishmentService(CropEstablishmentRepository repository, LookupRepository lookups) {
         this.repository = repository;
+        this.lookups = lookups;
     }
 
     @Transactional(readOnly = true)
@@ -64,8 +69,8 @@ public class CropEstablishmentService {
 
         Map<String, String> filters = new LinkedHashMap<>();
         filters.put("Crop code", cropCode == null ? "All" : cropCode);
-        filters.put("Method", methodCode == null ? "All" : methodCode);
-        filters.put("Plot type", type == null ? "All" : type);
+        filters.put("Method", methodCode == null ? "All" : methodLabel(methodCode));
+        filters.put("Plot type", type == null ? "All" : plotTypeLabel(type));
 
         String message = rows.isEmpty()
                 ? "No planting batches were established between " + from + " and " + to
@@ -73,6 +78,19 @@ public class CropEstablishmentService {
                   + " not that nothing was growing."
                 : null;
         return new Report(TITLE, MEMBER, from, to, filters, threshold, rows, message);
+    }
+
+    /** Header shows the shared label (e.g. "Direct"), not the stored code. */
+    private String methodLabel(String code) {
+        return lookups.method(code).map(Method::label).orElse(code);
+    }
+
+    private String plotTypeLabel(String codeOrLabel) {
+        return lookups.plotTypes().stream()
+                .filter(t -> t.code().equalsIgnoreCase(codeOrLabel) || t.label().equalsIgnoreCase(codeOrLabel))
+                .map(PlotType::label)
+                .findFirst()
+                .orElse(codeOrLabel);
     }
 
     /** Blank or "All" removes the restriction. */
