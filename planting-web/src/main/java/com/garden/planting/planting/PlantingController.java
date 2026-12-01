@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -63,5 +64,11 @@ public class PlantingController {
     @PostMapping("/{plantCode}/close")
     public PlantingDetail close(@PathVariable String plantCode, @RequestBody ClosePlanting request) {
         return service.close(plantCode, request);
+    }
+
+    @DeleteMapping("/{plantCode}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String plantCode, @RequestParam(required = false) Integer revNo) {
+        service.delete(plantCode, revNo);
     }
 }

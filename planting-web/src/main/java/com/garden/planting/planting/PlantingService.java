@@ -198,6 +198,27 @@ public class PlantingService {
         return detail(row.plantCode());
     }
 
+    /** Removes a batch entered in error. Batches with harvest entries are kept. */
+    @Transactional
+    public void delete(String plantCodeIn, Integer revNo) {
+        List<String> problems = new ArrayList<>();
+        requireRevision(revNo, problems);
+        if (!problems.isEmpty()) {
+            throw new ValidationException("The batch was not deleted.", problems);
+        }
+        Locked locked = lockForWrite(plantCodeIn, revNo);
+        String code = locked.row().plantCode();
+        HarvestBounds harvests = plantings.harvestBounds(code);
+        if (harvests.count() > 0) {
+            throw new BlockedException("Batch " + code + " has " + harvests.count()
+                    + " harvest entr" + (harvests.count() == 1 ? "y" : "ies")
+                    + " and must be kept. Only an erroneous batch without harvests can be deleted.");
+        }
+        if (plantings.delete(code, revNo) != 1) {
+            throw stale(code);
+        }
+    }
+
     private record Locked(PlantingRow row, AssignmentOption assignment) {
     }
 
