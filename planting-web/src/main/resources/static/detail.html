@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Planting Batch · Community Garden</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Community Garden <small>Planting</small></span>
+        <nav class="nav">
+            <a href="index.html">Batches</a>
+            <a href="new.html">New batch</a>
+            <a href="report.html">Report 3</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <p><a href="index.html">&larr; Back to batches</a></p>
+    <div class="page-head">
+        <div>
+            <h1 id="title">Planting batch</h1>
+            <p class="subtitle" id="subtitle"></p>
+        </div>
+        <div id="status"></div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="content" class="hidden">
+        <div class="grid-2">
+            <section class="card">
+                <h2>Batch</h2>
+                <dl class="facts" id="batchFacts"></dl>
+            </section>
+            <section class="card">
+                <h2>Saved assignment</h2>
+                <dl class="facts" id="assignmentFacts"></dl>
+            </section>
+        </div>
+
+        <section class="card">
+            <h2>Harvest entries</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Seq.</th>
+                        <th>Harvest date</th>
+                        <th class="num">Quantity</th>
+                        <th>Remarks</th>
+                    </tr>
+                    </thead>
+                    <tbody id="harvests"></tbody>
+                </table>
+            </div>
+            <div id="noHarvests" class="empty hidden">
+                No harvest has been recorded for this batch. That alone does not mean the crop failed.
+            </div>
+        </section>
+    </div>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/detail.js"></script>
+</body>
+</html>
