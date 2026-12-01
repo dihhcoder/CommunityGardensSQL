@@ -35,16 +35,33 @@ function render(report) {
     output.classList.remove("hidden");
 }
 
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+async function run() {
     clearMessages(messages);
+    const params = query(Object.fromEntries(new FormData(form)));
+    // Keep the filters in the address bar so a report can be bookmarked or shared.
+    history.replaceState(null, "", "report.html" + params);
     try {
-        render(await api("/api/reports/crop-establishment" + query(Object.fromEntries(new FormData(form)))));
+        render(await api("/api/reports/crop-establishment" + params));
     } catch (e) {
         output.classList.add("hidden");
         showError(messages, e);
     }
+}
+
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    run();
 });
+
+/** Restores filters from the URL; returns true when a period was given. */
+function restoreFromUrl() {
+    const params = new URLSearchParams(location.search);
+    for (const [key, value] of params) {
+        const input = form.elements.namedItem(key);
+        if (input) input.value = value;
+    }
+    return params.has("from") && params.has("to");
+}
 
 (async function init() {
     const year = new Date().getFullYear();
@@ -59,5 +76,9 @@ form.addEventListener("submit", async (event) => {
         fillSelect(document.getElementById("plotType"), types, (t) => t.code, (t) => t.label, "All plot types");
     } catch (e) {
         showError(messages, e);
+        return;
+    }
+    if (restoreFromUrl()) {
+        run();
     }
 })();
