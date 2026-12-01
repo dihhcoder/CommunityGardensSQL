@@ -141,6 +141,22 @@
                         <input id="fRemarks" maxlength="255">
                     </div>
                 </div>
+                <div id="openBatches" class="hidden" style="margin-top: 14px">
+                    <h2>Close ongoing batches</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Batch</th>
+                                <th>Crop</th>
+                                <th>Planted</th>
+                                <th>Closure date</th>
+                            </tr>
+                            </thead>
+                            <tbody id="openBatchRows"></tbody>
+                        </table>
+                    </div>
+                </div>
                 <div class="actions">
                     <button type="submit" id="assignSave">Save</button>
                     <button type="button" class="secondary" id="cancelAssign">Cancel</button>
