@@ -105,8 +105,7 @@ form.addEventListener("submit", async (event) => {
             (c) => c.code + " · " + c.name + " (" + c.variety + ")", "Choose a crop");
         document.getElementById("methods").innerHTML = methods.map((m) => '<label class="choice">'
             + '<input type="radio" name="method" value="' + esc(m.code) + '" required>'
-            + "<span><strong>" + esc(m.label) + "</strong>"
-            + '<span class="sub">' + esc(m.description) + ". " + esc(m.guide) + "</span></span>"
+            + "<span><strong>" + esc(m.label) + "</strong></span>"
             + "</label>").join("");
     } catch (e) {
         showError(messages, e);
