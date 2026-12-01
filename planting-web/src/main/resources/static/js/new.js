@@ -28,21 +28,13 @@ function renderAssignments() {
 
     if (eligible.length === 0) {
         noAssignments.textContent = plantDate.value
-            ? "No assignment covers " + plantDate.value + " for these filters. A batch cannot be created until an eligible assignment exists."
-            : "No assignments match these filters. A batch cannot be created until an eligible assignment exists.";
+            ? "No assignment covers " + plantDate.value + " for these filters."
+            : "No assignments match these filters.";
         noAssignments.classList.remove("hidden");
     } else {
         noAssignments.classList.add("hidden");
     }
     submit.disabled = eligible.length === 0;
-    updateAreaHint();
-}
-
-function updateAreaHint() {
-    const a = eligible.find((x) => x.assignCode === selected);
-    document.getElementById("areaHint").textContent = a
-        ? "Plot " + a.plotCode + " has " + Number(a.plotArea).toFixed(2) + " m² usable; batches growing at the same time must fit together."
-        : "Must fit within the plot's free area.";
 }
 
 let timer = null;

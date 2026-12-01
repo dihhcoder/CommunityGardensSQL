@@ -27,10 +27,7 @@ async function search() {
         results.innerHTML = rows.map(rowHtml).join("");
         resultTitle.textContent = rows.length === 1 ? "1 batch" : rows.length + " batches";
         if (rows.length === 0) {
-            const ongoingNote = data.status === "ONGOING"
-                ? " Closed batches are hidden by the Ongoing filter; they still exist."
-                : "";
-            empty.textContent = "No planting batches match these filters." + ongoingNote;
+            empty.textContent = "No planting batches match these filters.";
             empty.classList.remove("hidden");
         } else {
             empty.classList.add("hidden");
