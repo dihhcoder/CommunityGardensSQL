@@ -46,4 +46,15 @@ class LookupControllerTest {
                 .andExpect(jsonPath("$[0].label").value("Ground"))
                 .andExpect(jsonPath("$[1].label").value("Raised"));
     }
+
+    @Test
+    void soilTexturesAndBedMaterialsAreListed() throws Exception {
+        mvc.perform(get("/api/lookups/textures"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].label", containsInAnyOrder("Sandy", "Loamy", "Clayey")))
+                .andExpect(jsonPath("$[0].guide").isNotEmpty());
+        mvc.perform(get("/api/lookups/materials"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].code", containsInAnyOrder("WOD", "CON", "MET")));
+    }
 }
